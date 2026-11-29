@@ -1,59 +1,97 @@
-name: Playwright Tests
+#To run manually: go to your repo → Actions → Playwright Tests → Run workflow → choose your parameters → Run.
+
+name: 🎭 Playwright Tests
 
 on:
   push:
-    branches: [main, master]
+    branches: [master]
   pull_request:
-    branches: [main, master]
+    branches: [master]
   workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    inputs:
+      test_suite:
+        description: "Select test suite"
+        type: choice
+        options:
+          - test:master
+          - test:sanity
+          - test:regression
+          - test:e2e
+          - test:api
+          - test:web
+          - test:datadriven
+        default: "test:e2e"
+      browser:
+        description: "Select browser"
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
+        default: "chromium"
+      mode:
+        description: "Run mode"
+        type: choice
+        options:
+          - headless
+          - headed
+        default: "headless"
 
 jobs:
   test:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
 
     steps:
-      - name: Checkout repository
+      - name: 📥 Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: 🟢 Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: lts/*
-          cache: npm
 
-      - name: Install dependencies
+      - name: 📦 Install Dependencies
         run: npm ci
 
-      - name: Install Microsoft Edge and system dependencies
-        run: npx playwright install --with-deps msedge
+      - name: 🎭 Install Playwright Browsers
+        run: npx playwright install --with-deps
 
-      - name: Run API tests
-        run: npm run test:api
+      - name: ⚙️ Create .env File
+        run: Copy-Item .env.example .env
 
-      - name: Run web tests
+      - name: 🧪 Run Playwright Tests
+        run: |
+          $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
+          $browser = "${{ github.event.inputs.browser || 'chromium' }}"
+          $mode = "${{ github.event.inputs.mode || 'headless' }}"
+          $tag = $suite -replace 'test:', ''
+          $browserFlag = "--project=$browser"
+          $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' }
+          npx playwright test --grep "@$tag" $browserFlag $modeFlag --output=test-results
         env:
-          BASE_URL: ${{ secrets.BASE_URL || 'https://opensource-demo.orangehrmlive.com' }}
-          LOGIN_URL: ${{ secrets.LOGIN_URL || '/web/index.php/auth/login' }}
-          ORANGEHRM_USERNAME: ${{ secrets.ORANGEHRM_USERNAME }}
-          ORANGEHRM_PASSWORD: ${{ secrets.ORANGEHRM_PASSWORD }}
-          TEST_ENV: QA
-          TEST_AUTHOR: GitHub Actions
-        run: npm run test:web
+          CI: "1"
 
-      - name: Upload Playwright reports
+      - name: 📊 Upload Playwright HTML Report
+        if: always()
         uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
         with:
           name: playwright-report
-          path: |
-            reports/
-            allure-results/
-            test-results/
-            custom-report/
-          if-no-files-found: ignore
+          path: reports/
+          retention-days: 30
+
+      - name: 📋 Upload Custom Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-report
+          path: custom-report/
+          retention-days: 30
+
+      - name: 📈 Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: allure-results/
           retention-days: 30
