@@ -16,19 +16,16 @@ on:
           - test:master
           - test:sanity
           - test:regression
-          - test:e2e
+          - test:end-to-end
           - test:api
           - test:web
-          - test:datadriven
-        default: "test:e2e"
+        default: "test:end-to-end"
       browser:
         description: "Select browser"
         type: choice
         options:
-          - chromium
-          - firefox
-          - webkit
-        default: "chromium"
+          - msedge
+        default: "msedge"
       mode:
         description: "Run mode"
         type: choice
@@ -62,8 +59,8 @@ jobs:
 
       - name: 🧪 Run Playwright Tests
         run: |
-          $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
-          $browser = "${{ github.event.inputs.browser || 'chromium' }}"
+          $suite = "${{ github.event.inputs.test_suite || 'test:end-to-end' }}"
+          $browser = "${{ github.event.inputs.browser || 'msedge' }}"
           $mode = "${{ github.event.inputs.mode || 'headless' }}"
           $tag = $suite -replace 'test:', ''
           $browserFlag = "--project=$browser"
