@@ -1,0 +1,28 @@
+<testsuites id="" name="" tests="12" failures="0" skipped="0" errors="0" time="3.8744989999999997">
+<testsuite name="api\auth-products.spec.ts" timestamp="2026-11-28T17:49:46.956Z" hostname="msedge" tests="12" failures="0" skipped="0" time="9.045" errors="0">
+<testcase name="Fake Store Authentication and Product API › POST - Login with valid user credentials @master @sanity @api" classname="api\auth-products.spec.ts" time="2.144">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › POST - Login with invalid credentials @master @regression @api" classname="api\auth-products.spec.ts" time="0.511">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › GET - All products @master @sanity @api" classname="api\auth-products.spec.ts" time="0.391">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › GET - Product by ID @master @regression @api" classname="api\auth-products.spec.ts" time="2.097">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › GET - Products with limit @master @regression @api" classname="api\auth-products.spec.ts" time="0.302">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › GET - Products sorted ascending @master @regression @api" classname="api\auth-products.spec.ts" time="0.301">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › GET - Products sorted descending @master @regression @api" classname="api\auth-products.spec.ts" time="0.295">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › GET - All product categories @master @sanity @api" classname="api\auth-products.spec.ts" time="0.346">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › GET - Products by category @master @regression @api" classname="api\auth-products.spec.ts" time="0.386">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › POST - Create product @master @regression @api" classname="api\auth-products.spec.ts" time="0.438">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › PUT - Update product @master @regression @api" classname="api\auth-products.spec.ts" time="0.831">
+</testcase>
+<testcase name="Fake Store Authentication and Product API › DELETE - Product @master @regression @api" classname="api\auth-products.spec.ts" time="1.003">
+</testcase>
+</testsuite>
+</testsuites>
