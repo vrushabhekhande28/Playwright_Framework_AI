@@ -55,16 +55,13 @@ pipeline {
     stages {
         stage('Validate Jenkins agent') {
             steps {
-                sh '''
-                    set -eu
-                    docker version
-                '''
+                bat 'docker version'
             }
         }
 
         stage('Build Playwright image') {
             steps {
-                sh 'docker build --tag playwright-framework-tests .'
+                bat 'docker build --tag playwright-framework-tests .'
             }
         }
 
@@ -74,26 +71,28 @@ pipeline {
                     string(credentialsId: 'ORANGEHRM_USERNAME', variable: 'ORANGEHRM_USERNAME'),
                     string(credentialsId: 'ORANGEHRM_PASSWORD', variable: 'ORANGEHRM_PASSWORD')
                 ]) {
-                    sh '''
-                        set -eu
+                    bat '''
+                        @echo off
+                        if not exist "test-results" mkdir "test-results"
+                        if not exist "reports" mkdir "reports"
+                        if not exist "custom-report" mkdir "custom-report"
+                        if not exist "allure-results" mkdir "allure-results"
 
-                        mkdir -p test-results reports custom-report allure-results
-
-                        docker run --rm --init --shm-size=1gb \
-                            --env CI \
-                            --env TEST_SUITE \
-                            --env BROWSER \
-                            --env MODE \
-                            --env BASE_URL \
-                            --env LOGIN_URL \
-                            --env API_BASE_URL \
-                            --env TEST_ENV \
-                            --env ORANGEHRM_USERNAME \
-                            --env ORANGEHRM_PASSWORD \
-                            --volume "$WORKSPACE/test-results:/app/test-results" \
-                            --volume "$WORKSPACE/reports:/app/reports" \
-                            --volume "$WORKSPACE/custom-report:/app/custom-report" \
-                            --volume "$WORKSPACE/allure-results:/app/allure-results" \
+                        docker run --rm --init --shm-size=1gb ^
+                            --env CI ^
+                            --env TEST_SUITE ^
+                            --env BROWSER ^
+                            --env MODE ^
+                            --env BASE_URL ^
+                            --env LOGIN_URL ^
+                            --env API_BASE_URL ^
+                            --env TEST_ENV ^
+                            --env ORANGEHRM_USERNAME ^
+                            --env ORANGEHRM_PASSWORD ^
+                            --volume "%WORKSPACE%/test-results:/app/test-results" ^
+                            --volume "%WORKSPACE%/reports:/app/reports" ^
+                            --volume "%WORKSPACE%/custom-report:/app/custom-report" ^
+                            --volume "%WORKSPACE%/allure-results:/app/allure-results" ^
                             playwright-framework-tests
                     '''
                 }
