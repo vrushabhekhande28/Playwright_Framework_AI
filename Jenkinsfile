@@ -117,6 +117,7 @@ pipeline {
             ])
 
             allure([
+                commandline: 'Allure Commandline installations',
                 includeProperties: false,
                 jdk: '',
                 results: [[path: 'allure-results']]
