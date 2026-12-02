@@ -71,6 +71,22 @@ pipeline {
             }
         }
 
+        stage('Prepare fresh reports') {
+            steps {
+                bat '''
+                    @echo off
+                    if exist "test-results" rmdir /s /q "test-results"
+                    if exist "reports" rmdir /s /q "reports"
+                    if exist "custom-report" rmdir /s /q "custom-report"
+                    if exist "allure-results" rmdir /s /q "allure-results"
+                    mkdir "test-results"
+                    mkdir "reports"
+                    mkdir "custom-report"
+                    mkdir "allure-results"
+                '''
+            }
+        }
+
         stage('Run Playwright tests') {
             steps {
                 withCredentials([
