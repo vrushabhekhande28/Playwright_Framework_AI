@@ -53,15 +53,21 @@ pipeline {
     }
 
     stages {
-        stage('Validate Jenkins agent') {
+        stage('Validate Node.js') {
             steps {
-                bat 'docker version'
+                bat 'node --version && npm --version'
             }
         }
 
-        stage('Build Playwright image') {
+        stage('Install dependencies') {
             steps {
-                bat 'docker build --tag playwright-framework-tests .'
+                bat 'npm ci'
+            }
+        }
+
+        stage('Install Microsoft Edge') {
+            steps {
+                bat 'npx playwright install msedge'
             }
         }
 
@@ -71,30 +77,28 @@ pipeline {
                     string(credentialsId: 'ORANGEHRM_USERNAME', variable: 'ORANGEHRM_USERNAME'),
                     string(credentialsId: 'ORANGEHRM_PASSWORD', variable: 'ORANGEHRM_PASSWORD')
                 ]) {
-                    bat '''
-                        @echo off
-                        if not exist "test-results" mkdir "test-results"
-                        if not exist "reports" mkdir "reports"
-                        if not exist "custom-report" mkdir "custom-report"
-                        if not exist "allure-results" mkdir "allure-results"
+                    script {
+                        def suiteTags = [
+                            'test:end-to-end': 'end-to-end',
+                            'test:master': 'master',
+                            'test:sanity': 'sanity',
+                            'test:regression': 'regression',
+                            'test:api': 'api',
+                            'test:web': 'web'
+                        ]
+                        def tag = suiteTags[params.TEST_SUITE]
 
-                        docker run --rm --init --shm-size=1gb ^
-                            --env CI ^
-                            --env TEST_SUITE ^
-                            --env BROWSER ^
-                            --env MODE ^
-                            --env BASE_URL ^
-                            --env LOGIN_URL ^
-                            --env API_BASE_URL ^
-                            --env TEST_ENV ^
-                            --env ORANGEHRM_USERNAME ^
-                            --env ORANGEHRM_PASSWORD ^
-                            --volume "%WORKSPACE%/test-results:/app/test-results" ^
-                            --volume "%WORKSPACE%/reports:/app/reports" ^
-                            --volume "%WORKSPACE%/custom-report:/app/custom-report" ^
-                            --volume "%WORKSPACE%/allure-results:/app/allure-results" ^
-                            playwright-framework-tests
-                    '''
+                        if (!tag) {
+                            error("Unsupported test suite: ${params.TEST_SUITE}")
+                        }
+
+                        def headedArgument = params.MODE == 'headed' ? '--headed' : ''
+
+                        bat """
+                            @echo off
+                            npx playwright test --project="${params.BROWSER}" --grep="@${tag}" --output=test-results ${headedArgument}
+                        """
+                    }
                 }
             }
         }
