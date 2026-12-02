@@ -20,6 +20,11 @@ pipeline {
             ],
             description: 'Playwright test suite'
         )
+        string(
+            name: 'TEST_FILE',
+            defaultValue: '',
+            description: 'Optional spec path, e.g. tests/web/login.spec.ts. When set, runs only that file.'
+        )
         choice(
             name: 'BROWSER',
             choices: ['msedge'],
@@ -102,17 +107,31 @@ pipeline {
                             'test:api': 'api',
                             'test:web': 'web'
                         ]
-                        def tag = suiteTags[params.TEST_SUITE]
+                        def selectedFile = (params.TEST_FILE ?: '').trim().replace('\\', '/')
+                        def testSelectionArgument
 
-                        if (!tag) {
-                            error("Unsupported test suite: ${params.TEST_SUITE}")
+                        if (selectedFile) {
+                            def filePattern = /^tests\/[A-Za-z0-9_.\/-]+\.spec\.ts$/
+                            if (!(selectedFile ==~ filePattern) || selectedFile.tokenize('/').contains('..')) {
+                                error('TEST_FILE must be a .spec.ts file path inside the tests directory.')
+                            }
+                            if (!fileExists(selectedFile)) {
+                                error("TEST_FILE does not exist: ${selectedFile}")
+                            }
+                            testSelectionArgument = "\"${selectedFile}\""
+                        } else {
+                            def tag = suiteTags[params.TEST_SUITE]
+                            if (!tag) {
+                                error("Unsupported test suite: ${params.TEST_SUITE}")
+                            }
+                            testSelectionArgument = "--grep=\"@${tag}\""
                         }
 
                         def headedArgument = params.MODE == 'headed' ? '--headed' : ''
 
                         bat """
                             @echo off
-                            npx playwright test --project="${params.BROWSER}" --grep="@${tag}" --output=test-results ${headedArgument}
+                            npx playwright test ${testSelectionArgument} --project="${params.BROWSER}" --output=test-results ${headedArgument}
                         """
                     }
                 }
