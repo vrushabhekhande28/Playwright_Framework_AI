@@ -21,6 +21,12 @@ type PageFixtures = {
 };
 
 export const test = base.extend<PageFixtures>({
+    page: async ({ page }, use) => {
+        page.on('console', message => {
+            console.log(`[browser:${message.type()}] ${message.text()}`);
+        });
+        await use(page);
+    },
     loginPage: async ({ page }, use) => {
         const loginPage = new LoginPage(page);
         await loginPage.open(loginUrl);
